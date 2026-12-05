@@ -1,14 +1,13 @@
 import { cx } from '../../lib/class-names.js'
 import { Icon } from '../ui/icon.jsx'
 
-// Slips sit at slightly different angles so the jar looks hand-filled.
 const SLIP_TILTS = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', '-rotate-1']
 
 export function JarSlip({ slip, tiltIndex, isActive, onSelect }) {
   const isPassword = slip.type === 'password'
 
   function handleClick(event) {
-    event.stopPropagation() // don't toggle the jar itself
+    event.stopPropagation()
     onSelect(slip.id)
   }
 

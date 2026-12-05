@@ -2,8 +2,6 @@ import { JarArtwork, JarGlassHighlight } from './jar-artwork.jsx'
 import { JarSlip } from './jar-slip.jsx'
 import { FallingSlip } from './falling-slip.jsx'
 
-// The interactive glass jar: click it to toggle the items panel, click a slip
-// inside to pull it out.
 export function CookieJar({ slips, activeSlipId, isLidOpen, fallingSlip, onToggle, onSelectSlip }) {
   function handleKeyDown(event) {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -45,7 +43,6 @@ export function CookieJar({ slips, activeSlipId, isLidOpen, fallingSlip, onToggl
 
       <JarGlassHighlight />
 
-      {/* key restarts the drop animation for every new slip */}
       {fallingSlip && <FallingSlip key={fallingSlip.id} title={fallingSlip.title} />}
     </div>
   )

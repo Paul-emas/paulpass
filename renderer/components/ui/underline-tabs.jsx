@@ -1,13 +1,11 @@
 import { cx } from '../../lib/class-names.js'
 
 const TAB_TONES = {
-  // On white/cream paper (dialogs, slips).
   paper: {
     selected:
       'border-light-inverse-primary dark:border-dark-primary text-paper-ink dark:text-dark-on-surface',
     idle: 'border-transparent text-paper-ink-muted dark:text-dark-on-surface-variant'
   },
-  // On the lemon surface (items panel).
   surface: {
     selected:
       'border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface',
@@ -18,12 +16,6 @@ const TAB_TONES = {
   }
 }
 
-/**
- * Underlined tab row.
- * @param {{ options: { value: string, label: string }[], value: string,
- *   onChange: (value: string) => void, label: string, tone?: 'paper' | 'surface',
- *   className?: string }} props
- */
 export function UnderlineTabs({ options, value, onChange, label, tone = 'paper', className }) {
   const styles = TAB_TONES[tone]
   return (

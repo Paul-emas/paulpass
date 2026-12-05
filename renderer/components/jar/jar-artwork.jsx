@@ -1,6 +1,3 @@
-// Static SVG layers of the glass jar. JarArtwork sits behind the slips;
-// JarGlassHighlight is the front reflection drawn over them.
-
 const JAR_BODY_PATH =
   'M72 116 C72 108, 208 108, 208 116 L210 128 C236 138, 244 156, 244 185 L244 286 C244 316, 222 328, 186 328 L94 328 C58 328, 36 316, 36 286 L36 185 C36 156, 44 138, 70 128 Z'
 const JAR_LID_PATH =
@@ -40,7 +37,6 @@ export function JarArtwork({ isLidOpen }) {
         </linearGradient>
       </defs>
 
-      {/* Countertop line and contact shadow */}
       <line
         x1='20'
         y1='336'
@@ -52,7 +48,6 @@ export function JarArtwork({ isLidOpen }) {
       />
       <ellipse cx='140' cy='336' rx='88' ry='7' fill='#000000' fillOpacity='0.35' />
 
-      {/* Back glass wall */}
       <path
         d={JAR_BODY_PATH}
         fill='url(#jar-glass-body)'
@@ -61,7 +56,6 @@ export function JarArtwork({ isLidOpen }) {
         strokeWidth='2.6'
       />
 
-      {/* Neck */}
       <rect
         x='68'
         y='106'
@@ -75,7 +69,6 @@ export function JarArtwork({ isLidOpen }) {
         strokeWidth='2.4'
       />
 
-      {/* Lid: lifts and tilts while open (see .jar-lid in styles.css) */}
       <g className='jar-lid' data-open={isLidOpen}>
         <path
           d={JAR_LID_PATH}

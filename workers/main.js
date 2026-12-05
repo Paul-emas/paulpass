@@ -1,6 +1,4 @@
-// https://github.com/holepunchto/hello-pear-worker v1.2.0
-
-const PearRuntime = require('pear-runtime') // pear-runtime on desktop; pear-mobile on mobile
+const PearRuntime = require('pear-runtime')
 const Hyperswarm = require('hyperswarm')
 const Corestore = require('corestore')
 const goodbye = require('graceful-goodbye')
@@ -9,9 +7,6 @@ const path = require('bare-path')
 const dir = require('bare-storage')
 const { isBareKit } = require('which-runtime')
 
-// mobile doesn't have the executable path (argv[0])
-// and the worker entry path (argv[1]) in the workers argv‘s
-// ... to reuse the same worker in all platforms this logic is needed
 const argv = (index) => Bare.argv[index + (isBareKit ? 0 : 2)]
 
 const updaterConfig = {
@@ -19,8 +14,8 @@ const updaterConfig = {
   version: argv(1),
   upgrade: argv(2),
   name: argv(3),
-  dir: argv(4) || dir.persistent(), // argv[4] is undefined in mobile
-  app: argv(5) // argv[5] is undefined in mobile
+  dir: argv(4) || dir.persistent(),
+  app: argv(5)
 }
 
 const pipe = new FramedStream(Bare.IPC)
@@ -38,15 +33,10 @@ if (updaterConfig.updates !== false) {
   })
 }
 
-// An append on the app's drive doesn't check for an update straight away: the
-// updater defers it by a random delay of up to an hour (see PearRuntimeUpdater)
-// so that a released fleet doesn't hit the seeder all at once. Forward the
-// delay so the app can say it is waiting rather than look inert — without it,
-// a staged update is indistinguishable from a broken updater for up to an hour.
 pear.updater.on('update-scheduled', (delay) => pipe.write('update-scheduled ' + delay))
 pear.updater.on('updating', () => pipe.write('updating'))
 pear.updater.on('updated', () => pipe.write('updated'))
-pear.on('minver-required', () => pipe.write('minver-required')) // for mobile store update notification
+pear.on('minver-required', () => pipe.write('minver-required'))
 
 goodbye(async () => {
   await swarm.destroy()

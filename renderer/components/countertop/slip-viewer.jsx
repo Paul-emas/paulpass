@@ -2,27 +2,17 @@ import { useState } from 'react'
 import { useCopyToClipboard } from '../../hooks/use-copy-to-clipboard.js'
 import { Icon } from '../ui/icon.jsx'
 import { IconButton, LinkButton, PrimaryButton } from '../ui/button.jsx'
-import { DialogTransition } from '../ui/dialog.jsx'
 import { PaperCard } from './paper-card.jsx'
-import { MasterPasswordDialog } from './master-password-dialog.jsx'
 
 const MASKED_SECRET = '••••••••••••••'
 
-// The pulled-out slip. Render with key={slip.id} so reveal/copy state resets
-// (and the pull-out animation replays) whenever a different slip is picked.
 export function SlipViewer({ slip, onPutBack, onRemove }) {
   const [isRevealed, setIsRevealed] = useState(false)
-  const [isUnlockDialogOpen, setIsUnlockDialogOpen] = useState(false)
   const { isCopied, copy } = useCopyToClipboard(1800)
 
   const isPassword = slip.type === 'password'
   const typeLabel = isPassword ? 'Password' : 'Note'
   const isSecretVisible = !isPassword || isRevealed
-
-  function handleRevealToggle() {
-    if (isRevealed) setIsRevealed(false)
-    else setIsUnlockDialogOpen(true)
-  }
 
   return (
     <PaperCard paper={slip.type} className='gap-4'>
@@ -47,8 +37,11 @@ export function SlipViewer({ slip, onPutBack, onRemove }) {
             {typeLabel}
           </span>
           {isPassword && (
-            <LinkButton icon={isRevealed ? 'visibilityOff' : 'lock'} onClick={handleRevealToggle}>
-              {isRevealed ? 'Hide' : 'Unlock to show'}
+            <LinkButton
+              icon={isRevealed ? 'visibilityOff' : 'lock'}
+              onClick={() => setIsRevealed((revealed) => !revealed)}
+            >
+              {isRevealed ? 'Hide' : 'Show'}
             </LinkButton>
           )}
         </div>
@@ -70,16 +63,6 @@ export function SlipViewer({ slip, onPutBack, onRemove }) {
           <span>Remove</span>
         </button>
       </footer>
-
-      <DialogTransition isOpen={isUnlockDialogOpen}>
-        <MasterPasswordDialog
-          onCancel={() => setIsUnlockDialogOpen(false)}
-          onUnlock={() => {
-            setIsRevealed(true)
-            setIsUnlockDialogOpen(false)
-          }}
-        />
-      </DialogTransition>
     </PaperCard>
   )
 }

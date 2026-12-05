@@ -13,7 +13,6 @@ const INPUT_CLASS = cx(
   'focus:ring-1 focus:ring-light-inverse-primary'
 )
 
-// Labelled text input on paper surfaces. `mono` is for keys and secrets.
 export function TextField({ label, mono = false, type = 'text', ...inputProps }) {
   return (
     <label className='flex flex-col gap-1'>

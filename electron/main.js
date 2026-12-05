@@ -66,7 +66,6 @@ function shouldUpdate() {
     return app.isPackaged
   }
 
-  // TODO: Linux Snap and Flatpak should not update.
   return app.isPackaged
 }
 
@@ -158,9 +157,6 @@ async function createWindow() {
   await win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'))
 }
 
-// JSON request/response over the autopass worker pipe (protocol documented in
-// workers/autopass.js). Replies are matched by id; pending requests reject if
-// the worker exits so the renderer never hangs.
 const autopassMethods = new Set(['invite', 'pair', 'add', 'get', 'list', 'remove'])
 let autopassNextId = 0
 const autopassPending = new Map()

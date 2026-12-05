@@ -7,7 +7,6 @@ const PRIMARY_SIZES = {
   lg: 'gap-1.5 px-5 py-2.5 text-label-lg'
 }
 
-// Dark pill with lemon label: the main action of a surface.
 export function PrimaryButton({
   icon,
   iconSize = 15,
@@ -35,7 +34,6 @@ export function PrimaryButton({
   )
 }
 
-// Bordered pill used for secondary actions in the top bar.
 export function OutlineButton({ icon, type = 'button', className, children, ...buttonProps }) {
   return (
     <button
@@ -57,7 +55,6 @@ export function OutlineButton({ icon, type = 'button', className, children, ...b
   )
 }
 
-// Inline text action ("Regenerate", "Copy", "Unlock to show").
 export function LinkButton({ icon, type = 'button', className, children, ...buttonProps }) {
   return (
     <button
@@ -87,7 +84,6 @@ const ICON_BUTTON_TONES = {
   )
 }
 
-// Round icon-only button; `label` is required because there is no visible text.
 export function IconButton({
   icon,
   label,

@@ -5,20 +5,12 @@ const storage = require('bare-storage')
 const FramedStream = require('framed-stream')
 const { isBareKit } = require('which-runtime')
 
-// Pipe protocol (JSON in FramedStream frames, see electron/main.js):
-//   →worker  { id, method, params }
-//   worker→  { id, result } | { id, error }   reply to a request
-//   worker→  { event: 'update' }              vault changed (local or remote)
-
 const argv = (i) => Bare.argv[i + (isBareKit ? 0 : 2)]
 const dir = argv(4) || storage.persistent()
 
 const pipe = new FramedStream(Bare.IPC)
 const store = new Corestore(path.join(dir, 'pear-runtime', 'pass'))
 
-// Pairing needs a store that has no vault of its own yet, so each pair joins
-// into a fresh corestore namespace and this core records which namespace is
-// active across restarts.
 const active = store.get({ name: 'autopass-active', valueEncoding: 'utf-8' })
 
 let pass = null
@@ -27,9 +19,6 @@ let pairing = null
 
 async function open() {
   await active.ready()
-  // No record yet = the original vault in the root namespace. Always hand
-  // Autopass a session: closing a vault closes its store, which must not take
-  // down the root store shared by the next vault and the `active` core.
   const ns = active.length > 0 ? await active.get(active.length - 1) : null
   use(new Autopass(ns === null ? store.session() : store.namespace(ns)))
   await pass.ready()

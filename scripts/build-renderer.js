@@ -1,8 +1,3 @@
-// Builds the renderer into renderer/dist/:
-//   root.js + root.css + fonts/   esbuild: React/JSX bundle and the bundled @fontsource fonts
-//   styles.css                    Tailwind CLI: design tokens + utility classes
-// Run by the forge generateAssets hook before `npm start` / `npm run package`,
-// or directly: `node scripts/build-renderer.js [--watch] [--production]`.
 const fs = require('fs')
 const path = require('path')
 const { spawn } = require('child_process')
@@ -57,7 +52,6 @@ function buildStyles({ watch, production }) {
 }
 
 async function build({ watch = false, production = false } = {}) {
-  // Start clean so a dev build's source map never ends up in a package.
   fs.rmSync(outdir, { recursive: true, force: true })
   await Promise.all([buildScripts({ watch, production }), buildStyles({ watch, production })])
 }

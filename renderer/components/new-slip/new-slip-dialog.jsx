@@ -9,7 +9,6 @@ const SLIP_TYPES = [
   { value: 'note', label: 'Note' }
 ]
 
-// Modal form for writing a new password or note slip.
 export function NewSlipDialog({ onDrop, onClose }) {
   const [slipType, setSlipType] = useState('password')
   const [title, setTitle] = useState('')

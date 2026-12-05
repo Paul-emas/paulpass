@@ -3,7 +3,6 @@ import { PrimaryButton } from '../ui/button.jsx'
 import { DialogTransition } from '../ui/dialog.jsx'
 import { NewSlipDialog } from './new-slip-dialog.jsx'
 
-// "New slip" trigger; owns whether its dialog is open.
 export function NewSlipButton({ onDropSlip }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const closeDialog = () => setIsDialogOpen(false)

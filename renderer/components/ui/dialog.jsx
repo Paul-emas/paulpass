@@ -6,12 +6,6 @@ import { IconButton } from './button.jsx'
 
 const DialogTransitionContext = createContext({ isClosing: false, onExited: () => {} })
 
-/**
- * Keeps a dialog mounted while it zooms out, then unmounts it (which also resets
- * any form state inside). Use instead of `{isOpen && <SomeDialog />}`:
- *
- *   <DialogTransition isOpen={isOpen}><SomeDialog onClose={close} /></DialogTransition>
- */
 export function DialogTransition({ isOpen, children }) {
   const [isMounted, setIsMounted] = useState(isOpen)
   if (isOpen && !isMounted) setIsMounted(true)
@@ -29,13 +23,6 @@ export function DialogTransition({ isOpen, children }) {
   )
 }
 
-/**
- * Modal shell: dimmed backdrop, rounded panel, Escape to close; zooms and fades
- * in, and out too when wrapped in <DialogTransition>.
- * Pass `onSubmit` to render the panel itself as a <form>.
- * Portalled to <body>: a transformed ancestor (e.g. an animated paper slip)
- * would otherwise trap the fixed-position backdrop inside it.
- */
 export function Dialog({
   title,
   titleIcon,
@@ -58,7 +45,6 @@ export function Dialog({
   }, [isClosing, onClose])
 
   function handlePanelAnimationEnd(event) {
-    // Ignore animations bubbling up from inside the panel.
     if (isClosing && event.target === event.currentTarget) onExited()
   }
 

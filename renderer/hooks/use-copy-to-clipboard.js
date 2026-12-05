@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-// Copies text and flips `isCopied` on for `resetAfterMs` (for "Copied" feedback).
 export function useCopyToClipboard(resetAfterMs = 2000) {
   const [isCopied, setIsCopied] = useState(false)
   const resetTimer = useRef(null)

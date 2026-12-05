@@ -17,7 +17,6 @@ function matchesSlip(slip, filter, query) {
   return slip.title.toLowerCase().includes(needle) || slip.subtitle.toLowerCase().includes(needle)
 }
 
-// Right-hand list of every slip, with search and type filter.
 export function ItemsPanel({ slips, activeSlipId, onSelectSlip, onRemoveSlip, onClose }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
@@ -28,7 +27,7 @@ export function ItemsPanel({ slips, activeSlipId, onSelectSlip, onRemoveSlip, on
   )
 
   return (
-    <aside className='lg:col-span-5 flex flex-col gap-4 p-6 rounded-xl border-2 bg-light-surface-container-low dark:bg-dark-surface-container border-light-outline/25 dark:border-dark-outline-variant/60'>
+    <aside className='w-full flex flex-col gap-4 p-6 rounded-xl border-2 bg-light-surface-container-low dark:bg-dark-surface-container border-light-outline/25 dark:border-dark-outline-variant/60'>
       <div className='flex items-center justify-between gap-3'>
         <div className='flex items-baseline gap-2.5'>
           <h2 className='font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface'>

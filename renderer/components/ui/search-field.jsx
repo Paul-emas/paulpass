@@ -1,7 +1,6 @@
 import { cx } from '../../lib/class-names.js'
 import { Icon } from './icon.jsx'
 
-// Pill-shaped input with a leading search icon.
 export function SearchField({ value, onChange, placeholder }) {
   return (
     <label className='relative flex items-center'>

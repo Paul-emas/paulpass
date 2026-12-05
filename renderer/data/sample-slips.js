@@ -1,5 +1,3 @@
-// Demo slips shown until the UI is wired to the autopass worker.
-// A slip: { id, type: 'password' | 'note', title, subtitle, secret }
 export const SAMPLE_SLIPS = [
   {
     id: '1',

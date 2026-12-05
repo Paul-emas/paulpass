@@ -1,24 +1,17 @@
-/*
- * paulpass — Bold Lemon Vault design system (Tailwind v4 entry).
- * Built to renderer/dist/styles.css by scripts/build-renderer.js.
- */
 @import 'tailwindcss' source(none);
 @plugin '@tailwindcss/forms';
 
 @source './index.html';
 @source './components';
 
-/* Dark mode follows the `dark` class on <html> (set by ThemeToggle). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Paper slips */
   --color-paper-password: #ffffff;
   --color-paper-note: #fff7c2;
   --color-paper-ink: #211b00;
   --color-paper-ink-muted: #524700;
 
-  /* Light scheme */
   --color-light-primary: #211b00;
   --color-light-on-primary: #ffe245;
   --color-light-primary-container: #fff1b7;
@@ -54,7 +47,6 @@
   --color-light-inverse-on-surface: #211b00;
   --color-light-inverse-primary: #211b00;
 
-  /* Dark scheme */
   --color-dark-primary: #ffe245;
   --color-dark-on-primary: #211b00;
   --color-dark-primary-container: #524700;
@@ -90,13 +82,11 @@
   --color-dark-inverse-on-surface: #211b00;
   --color-dark-inverse-primary: #ffe245;
 
-  /* Rounded pebble shapes */
   --radius-sm: 10px;
   --radius-md: 18px;
   --radius-lg: 24px;
   --radius-xl: 32px;
 
-  /* Spacing */
   --spacing-gutter-xs: 4px;
   --spacing-gutter-sm: 8px;
   --spacing-gutter-md: 16px;
@@ -105,7 +95,6 @@
   --spacing-section: 48px;
   --spacing-page-margin: 32px;
 
-  /* Type families */
   --font-display: 'Boogaloo', sans-serif;
   --font-headline: 'Boogaloo', sans-serif;
   --font-title: 'Boogaloo', sans-serif;
@@ -113,7 +102,6 @@
   --font-label: 'Capriola', sans-serif;
   --font-mono: 'Spline Sans Mono', monospace;
 
-  /* Type scale */
   --text-display-lg: 48px;
   --text-display-lg--line-height: 54px;
   --text-display-lg-mobile: 36px;
@@ -147,7 +135,6 @@
   --text-mono-sm--line-height: 18px;
   --text-mono-sm--font-weight: 600;
 
-  /* Motion */
   --ease-state-change: ease-out;
   --ease-lid-open: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-slip-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -155,6 +142,14 @@
 
   --animate-slip-in: slip-drop-in 480ms var(--ease-slip-enter) forwards;
   --animate-slip-out: slip-pull-out 380ms var(--ease-slip-exit) forwards;
+  --animate-jar-in: jar-pop-in 360ms var(--ease-lid-open) 80ms both;
+  --animate-jar-out: jar-zoom-out 220ms ease-in forwards;
+  --animate-panel-in: panel-zoom-in 320ms var(--ease-lid-open) 80ms both;
+  --animate-panel-out: panel-zoom-out 200ms ease-in forwards;
+  --animate-countertop-in: countertop-open 420ms var(--ease-lid-open) both;
+  --animate-countertop-out: countertop-close 300ms var(--ease-slip-exit) forwards;
+  --animate-fade-in: fade-in 240ms ease-out both;
+  --animate-fade-out: fade-out 160ms ease-in forwards;
   --animate-dialog-in: dialog-zoom-in 200ms var(--ease-lid-open) both;
   --animate-dialog-out: dialog-zoom-out 150ms ease-in forwards;
   --animate-backdrop-in: fade-in 200ms ease-out both;
@@ -172,6 +167,54 @@
     100% {
       opacity: 0;
       transform: translateY(70px) scale(0.65) rotate(-8deg);
+    }
+  }
+
+  @keyframes jar-pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.85);
+    }
+    70% {
+      opacity: 1;
+      transform: translateY(-4px) scale(1.02);
+    }
+  }
+
+  @keyframes jar-zoom-out {
+    to {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+
+  @keyframes panel-zoom-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+
+  @keyframes panel-zoom-out {
+    to {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+
+  @keyframes countertop-open {
+    from {
+      width: 0;
+      padding-left: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes countertop-close {
+    to {
+      width: 0;
+      padding-left: 0;
+      opacity: 0;
     }
   }
 
@@ -205,11 +248,6 @@
   }
 }
 
-/*
- * Compact density below the `md` breakpoint (48rem): a smaller spacing unit
- * shrinks every p-/m-/gap-/w-/h- utility by 20%, and the type scale steps down.
- * Components keep their desktop classes and scale with these tokens.
- */
 @media (width < 48rem) {
   :root {
     --spacing: 0.2rem;
@@ -244,14 +282,16 @@
 }
 
 @layer base {
-  /* Tailwind v4 dropped the pointer cursor on buttons; the design expects it. */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
 }
 
-/* The jar lid lifts and tilts while the jar is "open". */
 .jar-lid {
   transform-box: fill-box;
   transform-origin: center;
@@ -261,7 +301,6 @@
   transform: translateY(-38px) rotate(-10deg);
 }
 
-/* Reduced motion: no spatial travel, a plain fade instead. */
 @media (prefers-reduced-motion: reduce) {
   .jar-lid {
     transition: none;
@@ -272,11 +311,19 @@
   .animate-slip-out {
     animation: fade-in 380ms ease-out forwards;
   }
-  .animate-dialog-in {
+  .animate-dialog-in,
+  .animate-jar-in,
+  .animate-panel-in {
     animation-name: fade-in;
   }
-  .animate-dialog-out {
+  .animate-dialog-out,
+  .animate-jar-out,
+  .animate-panel-out {
     animation-name: fade-out;
+  }
+  .animate-countertop-in,
+  .animate-countertop-out {
+    animation-duration: 1ms;
   }
 }
 

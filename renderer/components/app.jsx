@@ -1,23 +1,37 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useVault } from '../hooks/use-vault.js'
-import { useJarLid } from '../hooks/use-jar-lid.js'
-import { UpdateBanner } from './update-banner.jsx'
+import { useBridgeStore } from '../bridge.js'
 import { TopBar } from './top-bar/index.jsx'
-import { JarStage } from './jar/jar-stage.jsx'
-import { CookieJar } from './jar/cookie-jar.jsx'
-import { ItemsPanel } from './items-panel/items-panel.jsx'
-import { SlipViewer } from './countertop/slip-viewer.jsx'
+import { JarController } from './jar/jar-controller.jsx'
+import { PrimaryButton } from './ui/button.jsx'
 
-// Matches the slip-in animation so the slip "lands" before it shows up.
 const SLIP_DROP_MS = 460
 
-// Holds only the state several components share: which slip is out on the
-// countertop, whether the items panel is open, and the slip in flight.
-export function App() {
-  const { vault, slips, addSlip, removeSlip, createVault, joinVault } = useVault()
-  const { isLidOpen, liftLid } = useJarLid()
+function toSlip({ key, value }) {
+  try {
+    const slip = JSON.parse(value)
+    if (slip && typeof slip.title === 'string') return { ...slip, id: key }
+  } catch {}
+  return { id: key, type: 'password', title: key, subtitle: 'Saved entry', secret: value }
+}
 
-  const [isPanelOpen, setIsPanelOpen] = useState(false)
+export function App() {
+  const { vault } = useVault()
+  const {
+    entries,
+    entriesError,
+    addEntry,
+    removeEntry,
+    invite,
+    inviteError,
+    updateStatus,
+    updateError,
+    applyUpdate,
+    autopassExitCode
+  } = useBridgeStore()
+
+  const slips = useMemo(() => entries.map(toSlip), [entries])
+
   const [activeSlipId, setActiveSlipId] = useState(null)
   const [fallingSlip, setFallingSlip] = useState(null)
 
@@ -26,85 +40,69 @@ export function App() {
 
   const activeSlip = slips.find((slip) => slip.id === activeSlipId) ?? null
 
-  function toggleJar() {
-    liftLid()
-    setIsPanelOpen((isOpen) => !isOpen)
-  }
-
-  function pullOutSlip(slipId) {
-    liftLid()
-    setActiveSlipId(slipId)
-  }
-
-  function putBackSlip() {
-    liftLid()
-    setActiveSlipId(null)
-  }
-
   function removeSlipFromJar(slipId) {
-    liftLid()
-    removeSlip(slipId)
+    removeEntry(slipId)
     if (slipId === activeSlipId) setActiveSlipId(null)
   }
 
   function dropSlipInJar(draft) {
-    liftLid()
-    setFallingSlip({ id: Date.now(), title: draft.title })
+    const id = crypto.randomUUID()
+    setFallingSlip({ id, title: draft.title })
     clearTimeout(dropTimer.current)
-    dropTimer.current = setTimeout(() => {
-      const slip = addSlip(draft)
+    dropTimer.current = setTimeout(async () => {
+      const added = await addEntry(id, JSON.stringify(draft))
       setFallingSlip(null)
-      setActiveSlipId(slip.id)
+      if (added) setActiveSlipId(id)
     }, SLIP_DROP_MS)
   }
 
-  function resetJar(fill) {
-    fill()
-    setActiveSlipId(null)
+  const notices = []
+  if (updateStatus === 'updating') notices.push('Downloading an update…')
+  if (updateStatus === 'failed') notices.push('Update failed: ' + updateError)
+  if (inviteError) notices.push(inviteError)
+  if (entriesError) notices.push(entriesError)
+  if (autopassExitCode !== null) {
+    notices.push('Autopass worker stopped (code ' + autopassExitCode + ')')
   }
+
+  const isUpdateReady = updateStatus === 'ready' || updateStatus === 'applying'
 
   return (
     <div className='min-h-screen flex flex-col gap-6 max-w-5xl mx-auto px-6 py-6 lg:px-8'>
-      <UpdateBanner />
+      <TopBar vault={{ ...vault, key: invite }} onDropSlip={dropSlipInJar} />
 
-      <TopBar
-        vault={vault}
-        onCreateVault={(details) => resetJar(() => createVault(details))}
-        onJoinVault={(details) => resetJar(() => joinVault(details))}
-        onDropSlip={dropSlipInJar}
-      />
+      {isUpdateReady && (
+        <div
+          role='status'
+          className='flex items-center justify-between gap-4 px-4 py-2 rounded-full border-2 font-label text-label-sm bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container border-light-outline/20 dark:border-dark-outline-variant/50'
+        >
+          <span>An update is ready.</span>
+          <PrimaryButton size='sm' disabled={updateStatus === 'applying'} onClick={applyUpdate}>
+            {updateStatus === 'applying' ? 'Updating…' : 'Apply update'}
+          </PrimaryButton>
+        </div>
+      )}
 
-      <main className='grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1 items-start'>
-        <JarStage isPanelOpen={isPanelOpen} slipCount={slips.length} peerCount={vault.peerCount}>
-          <CookieJar
-            slips={slips}
-            activeSlipId={activeSlipId}
-            isLidOpen={isLidOpen}
-            fallingSlip={fallingSlip}
-            onToggle={toggleJar}
-            onSelectSlip={pullOutSlip}
-          />
-          {activeSlip && (
-            <div className='w-full max-w-sm'>
-              <SlipViewer
-                key={activeSlip.id}
-                slip={activeSlip}
-                onPutBack={putBackSlip}
-                onRemove={removeSlipFromJar}
-              />
-            </div>
-          )}
-        </JarStage>
+      {notices.map((notice) => (
+        <p
+          key={notice}
+          role='status'
+          className='px-4 py-2 rounded-full border-2 font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border-light-outline/20 dark:border-dark-outline-variant/50'
+        >
+          {notice}
+        </p>
+      ))}
 
-        {isPanelOpen && (
-          <ItemsPanel
-            slips={slips}
-            activeSlipId={activeSlipId}
-            onSelectSlip={pullOutSlip}
-            onRemoveSlip={removeSlipFromJar}
-            onClose={() => setIsPanelOpen(false)}
-          />
-        )}
+      <main className='flex-1 flex flex-col'>
+        <JarController
+          slips={slips}
+          activeSlip={activeSlip}
+          fallingSlip={fallingSlip}
+          peerCount={vault.peerCount}
+          onSelectSlip={setActiveSlipId}
+          onPutBackSlip={() => setActiveSlipId(null)}
+          onRemoveSlip={removeSlipFromJar}
+        />
       </main>
     </div>
   )

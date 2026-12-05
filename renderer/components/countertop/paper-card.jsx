@@ -1,6 +1,5 @@
 import { cx } from '../../lib/class-names.js'
 
-// A paper slip lying on the countertop; pulls out of the jar when it mounts.
 export function PaperCard({
   as: Element = 'article',
   paper = 'password',

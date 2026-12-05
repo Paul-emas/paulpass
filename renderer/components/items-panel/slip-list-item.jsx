@@ -3,7 +3,7 @@ import { Icon } from '../ui/icon.jsx'
 
 export function SlipListItem({ slip, isActive, onSelect, onRemove }) {
   function handleKeyDown(event) {
-    if (event.target !== event.currentTarget) return // let the remove button handle its own keys
+    if (event.target !== event.currentTarget) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       onSelect(slip.id)
@@ -11,7 +11,7 @@ export function SlipListItem({ slip, isActive, onSelect, onRemove }) {
   }
 
   function handleRemove(event) {
-    event.stopPropagation() // removing must not also select the slip
+    event.stopPropagation()
     onRemove(slip.id)
   }
 

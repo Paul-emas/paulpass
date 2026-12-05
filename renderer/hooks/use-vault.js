@@ -1,43 +1,35 @@
-import { useCallback, useState } from 'react'
-import { SAMPLE_SLIPS, SAMPLE_VAULT } from '../data/sample-slips.js'
+import { useCallback, useMemo } from 'react'
+import { useBridgeStore } from '../bridge.js'
 
-// Vault data source. Currently in-memory demo data; this is the one place to
-// swap in the autopass worker (window.bridge.autopass) later.
+function toSlip({ key, value }) {
+  try {
+    const slip = JSON.parse(value)
+    if (slip && typeof slip.title === 'string') return { ...slip, id: key }
+  } catch {}
+  return { id: key, type: 'password', title: key, subtitle: 'Saved entry', secret: value }
+}
+
 export function useVault() {
-  const [vault, setVault] = useState(SAMPLE_VAULT)
-  const [slips, setSlips] = useState(SAMPLE_SLIPS)
+  const { entries, invite, addEntry, removeEntry } = useBridgeStore()
 
-  const addSlip = useCallback((draft) => {
-    const slip = { id: crypto.randomUUID(), ...draft }
-    setSlips((current) => [slip, ...current])
-    return slip
-  }, [])
+  const slips = useMemo(() => entries.map(toSlip), [entries])
+  const vault = useMemo(() => ({ key: invite, peerCount: 0 }), [invite])
 
-  const removeSlip = useCallback((slipId) => {
-    setSlips((current) => current.filter((slip) => slip.id !== slipId))
-  }, [])
+  const addSlip = useCallback(
+    async (draft) => {
+      const id = crypto.randomUUID()
+      const added = await addEntry(id, JSON.stringify(draft))
+      return added ? { id, ...draft } : null
+    },
+    [addEntry]
+  )
 
-  const fillWithSampleSlips = useCallback(() => setSlips(SAMPLE_SLIPS), [])
-  const emptyJar = useCallback(() => setSlips([]), [])
-
-  const createVault = useCallback(({ name, key }) => {
-    setVault((current) => ({ ...current, name, key }))
-    setSlips([])
-  }, [])
-
-  const joinVault = useCallback(({ key }) => {
-    setVault((current) => ({ ...current, name: 'Synced Jar', key }))
-    setSlips(SAMPLE_SLIPS)
-  }, [])
+  const removeSlip = useCallback((slipId) => removeEntry(slipId), [removeEntry])
 
   return {
     vault,
     slips,
     addSlip,
-    removeSlip,
-    fillWithSampleSlips,
-    emptyJar,
-    createVault,
-    joinVault
+    removeSlip
   }
 }

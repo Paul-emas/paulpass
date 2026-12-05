@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 
-// Also read by the inline script in index.html to avoid a flash of the wrong theme.
 const THEME_STORAGE_KEY = 'paulpass-theme'
 
 function readCurrentTheme() {

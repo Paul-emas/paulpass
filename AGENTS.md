@@ -4,7 +4,7 @@ Holepunch's template for Electron apps with **peer-to-peer OTA updates** (no upd
 server). The demo UI is trivial on purpose: the plumbing is the product and forks build
 their app on top of it. Stack: Electron ^40 + Forge ^7.11 (CommonJS), `pear-runtime`
 (worker body in the `hello-pear-worker` package), prettier + lunte.
-[README](README.md) = the human deployment manual (stage → provision → multisig).
+[README](README.md) = project setup, stack and architecture; [DEPLOYMENT](docs/DEPLOYMENT.md) = the human deployment manual (stage → provision → multisig).
 
 Key fact: **the OTA updater does not run in Electron.** `electron/main.js` only
 spawns a Bare sidecar (`workers/main.js`) and pipes bytes; the updater lives in the
@@ -19,6 +19,7 @@ npm start                            # dev, updates OFF
 npm start -- --updates               # dev + update download (apply can't work in dev)
 npm start -- --storage <dir>         # second instance / custom storage
 npm run lint                         # prettier --check . && lunte  (= CI)
+npm test                             # jest unit tests (test/)
 npm run format                       # prettier --write . && lunte --fix
 npm run package                      # → out/HelloPear-<platform>-<arch>/
 npm run make                         # → installers in out/make/
