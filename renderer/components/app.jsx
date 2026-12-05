@@ -24,6 +24,9 @@ export function App() {
     removeEntry,
     invite,
     inviteError,
+    pair,
+    pairStatus,
+    pairError,
     updateStatus,
     updateError,
     applyUpdate,
@@ -56,9 +59,16 @@ export function App() {
     }, SLIP_DROP_MS)
   }
 
+  function joinVault(key) {
+    setActiveSlipId(null)
+    pair(key)
+  }
+
   const notices = []
   if (updateStatus === 'updating') notices.push('Downloading an update…')
   if (updateStatus === 'failed') notices.push('Update failed: ' + updateError)
+  if (pairStatus === 'pairing') notices.push('Joining vault… keep the other device open')
+  if (pairStatus === 'failed') notices.push(pairError)
   if (inviteError) notices.push(inviteError)
   if (entriesError) notices.push(entriesError)
   if (autopassExitCode !== null) {
@@ -69,7 +79,12 @@ export function App() {
 
   return (
     <div className='min-h-screen flex flex-col gap-6 max-w-5xl mx-auto px-6 py-6 lg:px-8'>
-      <TopBar vault={{ ...vault, key: invite }} onDropSlip={dropSlipInJar} />
+      <TopBar
+        vault={{ ...vault, key: invite }}
+        onJoinVault={joinVault}
+        isJoining={pairStatus === 'pairing'}
+        onDropSlip={dropSlipInJar}
+      />
 
       {isUpdateReady && (
         <div

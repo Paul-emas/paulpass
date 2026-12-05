@@ -66,6 +66,9 @@ export const useBridgeStore = create((set, get) => ({
   lookupResult: null,
   lookupError: null,
 
+  pairStatus: 'idle',
+  pairError: null,
+
   refreshInvite: async () => {
     try {
       const invite = await autopass.invite()
@@ -112,6 +115,19 @@ export const useBridgeStore = create((set, get) => ({
       set({ lookupResult: { key, entry }, lookupError: null })
     } catch (err) {
       set({ lookupResult: null, lookupError: 'Get failed: ' + err.message })
+    }
+  },
+
+  pair: async (invite) => {
+    set({ pairStatus: 'pairing', pairError: null })
+    try {
+      await autopass.pair(invite)
+      set({ pairStatus: 'paired' })
+      await Promise.all([get().refreshInvite(), get().refreshEntries()])
+      return true
+    } catch (err) {
+      set({ pairStatus: 'failed', pairError: 'Pairing failed: ' + err.message })
+      return false
     }
   },
 

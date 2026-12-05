@@ -137,3 +137,32 @@ describe('removing a note', () => {
     expect(store.getState().entries).toEqual([existing])
   })
 })
+
+describe('joining a vault', () => {
+  test('pairs with the key, then reloads the invite and entries', async () => {
+    const joined = { key: 'note-9', value: 'from the other device' }
+    const list = jest.fn().mockResolvedValueOnce([]).mockResolvedValueOnce([joined])
+    const invite = jest.fn().mockResolvedValueOnce('old-invite').mockResolvedValueOnce('new-invite')
+    const { store, autopass } = await loadStore({ list, invite })
+
+    const paired = await store.getState().pair('vault-key')
+
+    expect(paired).toBe(true)
+    expect(autopass.pair).toHaveBeenCalledWith('vault-key')
+    expect(store.getState().pairStatus).toBe('paired')
+    expect(store.getState().invite).toBe('new-invite')
+    expect(store.getState().entries).toEqual([joined])
+  })
+
+  test('returns false and sets pairError when pairing fails', async () => {
+    const { store } = await loadStore({
+      pair: jest.fn().mockRejectedValue(new Error('invalid invite'))
+    })
+
+    const paired = await store.getState().pair('bad-key')
+
+    expect(paired).toBe(false)
+    expect(store.getState().pairStatus).toBe('failed')
+    expect(store.getState().pairError).toBe('Pairing failed: invalid invite')
+  })
+})

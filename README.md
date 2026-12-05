@@ -195,6 +195,8 @@ npm test
 
 ## Planned Improvements
 
+- **Master password encryption:** encrypt vault entries with a key derived from a master password, so secrets are unreadable on disk and the app opens locked until the password is entered.
+- **Multiple vaults:** create, switch between and pair separate vaults (for example personal and work), each with its own invite and entries.
 - **Pairing with a shared invite code:** a "join vault" screen that calls `autopass.pair(invite)` to link a second device. The worker already supports it.
 - **Better loading states:** show progress while the worker starts, the vault opens and devices pair, instead of empty views.
 - **Smaller components:** split large components such as `app.jsx` into smaller, focused ones.
