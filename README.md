@@ -195,7 +195,6 @@ npm test
 
 ## Planned Improvements
 
-- **Creating invites:** a proper flow for generating and sharing a vault invite.
 - **Pairing with a shared invite code:** a "join vault" screen that calls `autopass.pair(invite)` to link a second device. The worker already supports it.
 - **Better loading states:** show progress while the worker starts, the vault opens and devices pair, instead of empty views.
 - **Smaller components:** split large components such as `app.jsx` into smaller, focused ones.
