@@ -11,6 +11,7 @@ const { name, productName, version, upgrade } = pkg
 
 const protocol = name
 const mainWorkerSpecifier = '/workers/main.js'
+const autoPassWorkerSpecifier = '/workers/autopass.js'
 
 const workers = new Map()
 
@@ -136,8 +137,8 @@ function getWorker(specifier) {
 
 async function createWindow() {
   const win = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: 1024,
+    height: 768,
     webPreferences: {
       preload: path.join(__dirname, '..', 'electron', 'preload.js'),
       sandbox: true,
@@ -156,6 +157,56 @@ async function createWindow() {
 
   await win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'))
 }
+
+// JSON request/response over the autopass worker pipe (protocol documented in
+// workers/autopass.js). Replies are matched by id; pending requests reject if
+// the worker exits so the renderer never hangs.
+const autopassMethods = new Set(['invite', 'pair', 'add', 'get', 'list', 'remove'])
+let autopassNextId = 0
+const autopassPending = new Map()
+let autopassPipe = null
+
+function getAutopassPipe() {
+  const pipe = getWorker(autoPassWorkerSpecifier)
+  if (pipe === autopassPipe) return pipe
+  autopassPipe = pipe
+
+  pipe.on('data', (data) => {
+    let msg
+    try {
+      msg = JSON.parse(data.toString())
+    } catch {
+      return
+    }
+    const pending = autopassPending.get(msg.id)
+    if (!pending) return
+    autopassPending.delete(msg.id)
+    if (msg.error !== undefined) pending.reject(new Error(msg.error))
+    else pending.resolve(msg.result)
+  })
+
+  pipe.on('error', (err) => console.error('autopass worker pipe error:', err.message))
+  pipe.once('close', () => {
+    if (autopassPipe === pipe) autopassPipe = null
+    for (const { reject } of autopassPending.values()) {
+      reject(new Error('autopass worker exited'))
+    }
+    autopassPending.clear()
+  })
+
+  return pipe
+}
+
+ipcMain.handle('autopass:request', (evt, method, params) => {
+  if (!autopassMethods.has(method)) throw new Error('unknown autopass method: ' + method)
+  const pipe = getAutopassPipe()
+  const id = ++autopassNextId
+
+  return new Promise((resolve, reject) => {
+    autopassPending.set(id, { resolve, reject })
+    pipe.write(JSON.stringify({ id, method, params }))
+  })
+})
 
 ipcMain.handle('pear:applyUpdate', () => {
   const pipe = getWorker(mainWorkerSpecifier)

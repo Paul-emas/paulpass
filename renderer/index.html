@@ -1,48 +1,23 @@
 <!doctype html>
-<html>
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <title>Hello Pear</title>
-    <style>
-      body {
-        font-family:
-          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        margin: 0;
-        background: linear-gradient(135deg, #21c437 0%, #0e4f15 100%);
-        color: white;
-      }
-      h1 {
-        font-size: 48px;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      #update-btn {
-        display: none;
-        margin-top: 20px;
-        padding: 12px 24px;
-        font-size: 18px;
-        border: 2px solid white;
-        border-radius: 8px;
-        background: green;
-        color: white;
-        cursor: pointer;
-      }
-      #update-btn:hover {
-        background: greenyellow;
-      }
-      .container {
-        text-align: center;
-      }
-    </style>
+    <title>paulpass</title>
+    <script>
+      // Apply the saved theme before first paint (see renderer/hooks/use-theme.js).
+      try {
+        if (localStorage.getItem('paulpass-theme') === 'light') {
+          document.documentElement.classList.remove('dark')
+        }
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="dist/root.css" />
+    <link rel="stylesheet" href="dist/styles.css" />
   </head>
-  <body>
-    <div class="container">
-      <h1 id="v">v</h1>
-      <button id="update-btn">Apply update</button>
-    </div>
-    <script type="module" src="app.js"></script>
+  <body
+    class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change selection:bg-light-primary selection:text-light-on-primary dark:selection:bg-dark-surface-variant"
+  >
+    <div id="app"></div>
+    <script type="module" src="dist/root.js"></script>
   </body>
 </html>

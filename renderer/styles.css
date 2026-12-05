@@ -1,0 +1,292 @@
+/*
+ * paulpass — Bold Lemon Vault design system (Tailwind v4 entry).
+ * Built to renderer/dist/styles.css by scripts/build-renderer.js.
+ */
+@import 'tailwindcss' source(none);
+@plugin '@tailwindcss/forms';
+
+@source './index.html';
+@source './components';
+
+/* Dark mode follows the `dark` class on <html> (set by ThemeToggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Paper slips */
+  --color-paper-password: #ffffff;
+  --color-paper-note: #fff7c2;
+  --color-paper-ink: #211b00;
+  --color-paper-ink-muted: #524700;
+
+  /* Light scheme */
+  --color-light-primary: #211b00;
+  --color-light-on-primary: #ffe245;
+  --color-light-primary-container: #fff1b7;
+  --color-light-on-primary-container: #211b00;
+  --color-light-secondary: #524700;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #ebe856;
+  --color-light-on-secondary-container: #211b00;
+  --color-light-tertiary: #283500;
+  --color-light-on-tertiary: #ffffff;
+  --color-light-tertiary-container: #cef06d;
+  --color-light-on-tertiary-container: #161f00;
+  --color-light-error: #8a1b00;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #ffdad2;
+  --color-light-on-error-container: #3d0700;
+  --color-light-background: #ffe245;
+  --color-light-on-background: #211b00;
+  --color-light-surface: #ffe245;
+  --color-light-surface-dim: #e3c600;
+  --color-light-surface-bright: #fff1b7;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #fff7c2;
+  --color-light-surface-container: #fcdc00;
+  --color-light-surface-container-high: #f2d200;
+  --color-light-surface-container-highest: #e3c600;
+  --color-light-on-surface: #211b00;
+  --color-light-surface-variant: #fff1b7;
+  --color-light-on-surface-variant: #4a4900;
+  --color-light-outline: #393000;
+  --color-light-outline-variant: #897700;
+  --color-light-inverse-surface: #ffffff;
+  --color-light-inverse-on-surface: #211b00;
+  --color-light-inverse-primary: #211b00;
+
+  /* Dark scheme */
+  --color-dark-primary: #ffe245;
+  --color-dark-on-primary: #211b00;
+  --color-dark-primary-container: #524700;
+  --color-dark-on-primary-container: #fff1b7;
+  --color-dark-secondary: #ebe856;
+  --color-dark-on-secondary: #211b00;
+  --color-dark-secondary-container: #4a4900;
+  --color-dark-on-secondary-container: #fffca1;
+  --color-dark-tertiary: #dcfe7a;
+  --color-dark-on-tertiary: #161f00;
+  --color-dark-tertiary-container: #3c4d00;
+  --color-dark-on-tertiary-container: #dcfe7a;
+  --color-dark-error: #ffb4a3;
+  --color-dark-on-error: #3d0700;
+  --color-dark-error-container: #8a1b00;
+  --color-dark-on-error-container: #ffdad2;
+  --color-dark-background: #151400;
+  --color-dark-on-background: #fff7c2;
+  --color-dark-surface: #151400;
+  --color-dark-surface-dim: #0f0f00;
+  --color-dark-surface-bright: #282700;
+  --color-dark-surface-container-lowest: #0a0a00;
+  --color-dark-surface-container-low: #1b1b00;
+  --color-dark-surface-container: #212100;
+  --color-dark-surface-container-high: #282700;
+  --color-dark-surface-container-highest: #333200;
+  --color-dark-on-surface: #fff7c2;
+  --color-dark-surface-variant: #333200;
+  --color-dark-on-surface-variant: #e9e78e;
+  --color-dark-outline: #b1af5d;
+  --color-dark-outline-variant: #626117;
+  --color-dark-inverse-surface: #fff7c2;
+  --color-dark-inverse-on-surface: #211b00;
+  --color-dark-inverse-primary: #ffe245;
+
+  /* Rounded pebble shapes */
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  /* Spacing */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 32px;
+
+  /* Type families */
+  --font-display: 'Boogaloo', sans-serif;
+  --font-headline: 'Boogaloo', sans-serif;
+  --font-title: 'Boogaloo', sans-serif;
+  --font-body: 'Capriola', sans-serif;
+  --font-label: 'Capriola', sans-serif;
+  --font-mono: 'Spline Sans Mono', monospace;
+
+  /* Type scale */
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 54px;
+  --text-display-lg-mobile: 36px;
+  --text-display-lg-mobile--line-height: 42px;
+  --text-headline-lg: 38px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-md: 28px;
+  --text-headline-md--line-height: 34px;
+  --text-title-lg: 24px;
+  --text-title-lg--line-height: 30px;
+  --text-title-lg--letter-spacing: 0.2px;
+  --text-title-md: 20px;
+  --text-title-md--line-height: 26px;
+  --text-title-md--letter-spacing: 0.2px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 22px;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-sm: 13px;
+  --text-label-sm--line-height: 18px;
+  --text-label-sm--letter-spacing: 0.1px;
+  --text-mono-md: 15px;
+  --text-mono-md--line-height: 22px;
+  --text-mono-md--font-weight: 600;
+  --text-mono-sm: 13px;
+  --text-mono-sm--line-height: 18px;
+  --text-mono-sm--font-weight: 600;
+
+  /* Motion */
+  --ease-state-change: ease-out;
+  --ease-lid-open: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-slip-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-slip-exit: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-slip-in: slip-drop-in 480ms var(--ease-slip-enter) forwards;
+  --animate-slip-out: slip-pull-out 380ms var(--ease-slip-exit) forwards;
+  --animate-dialog-in: dialog-zoom-in 200ms var(--ease-lid-open) both;
+  --animate-dialog-out: dialog-zoom-out 150ms ease-in forwards;
+  --animate-backdrop-in: fade-in 200ms ease-out both;
+  --animate-backdrop-out: fade-out 150ms ease-in forwards;
+
+  @keyframes slip-drop-in {
+    0% {
+      opacity: 1;
+      transform: translateY(-140px) scale(1.04) rotate(0deg);
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(-20px) scale(0.86) rotate(-4deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(70px) scale(0.65) rotate(-8deg);
+    }
+  }
+
+  @keyframes dialog-zoom-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  @keyframes dialog-zoom-out {
+    to {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  @keyframes slip-pull-out {
+    0% {
+      opacity: 0;
+      transform: translateY(56px) scale(0.75) rotate(-5deg);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(-8px) scale(1.01) rotate(1deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0px) scale(1) rotate(0deg);
+    }
+  }
+}
+
+/*
+ * Compact density below the `md` breakpoint (48rem): a smaller spacing unit
+ * shrinks every p-/m-/gap-/w-/h- utility by 20%, and the type scale steps down.
+ * Components keep their desktop classes and scale with these tokens.
+ */
+@media (width < 48rem) {
+  :root {
+    --spacing: 0.2rem;
+
+    --text-display-lg: 36px;
+    --text-display-lg--line-height: 42px;
+    --text-headline-lg: 28px;
+    --text-headline-lg--line-height: 34px;
+    --text-headline-md: 22px;
+    --text-headline-md--line-height: 28px;
+    --text-title-lg: 20px;
+    --text-title-lg--line-height: 26px;
+    --text-title-md: 17px;
+    --text-title-md--line-height: 22px;
+    --text-body-lg: 15px;
+    --text-body-lg--line-height: 22px;
+    --text-body-md: 14px;
+    --text-body-md--line-height: 20px;
+    --text-label-lg: 14px;
+    --text-label-lg--line-height: 18px;
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-mono-md: 14px;
+    --text-mono-md--line-height: 20px;
+    --text-mono-sm: 12px;
+    --text-mono-sm--line-height: 16px;
+  }
+}
+
+@utility duration-state-change {
+  transition-duration: 120ms;
+}
+
+@layer base {
+  /* Tailwind v4 dropped the pointer cursor on buttons; the design expects it. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* The jar lid lifts and tilts while the jar is "open". */
+.jar-lid {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 320ms var(--ease-lid-open);
+}
+.jar-lid[data-open='true'] {
+  transform: translateY(-38px) rotate(-10deg);
+}
+
+/* Reduced motion: no spatial travel, a plain fade instead. */
+@media (prefers-reduced-motion: reduce) {
+  .jar-lid {
+    transition: none;
+  }
+  .animate-slip-in {
+    animation: fade-out 480ms ease-out forwards;
+  }
+  .animate-slip-out {
+    animation: fade-in 380ms ease-out forwards;
+  }
+  .animate-dialog-in {
+    animation-name: fade-in;
+  }
+  .animate-dialog-out {
+    animation-name: fade-out;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}

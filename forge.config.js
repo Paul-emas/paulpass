@@ -166,6 +166,12 @@ module.exports = {
   ],
 
   hooks: {
+    // Runs before both `start` and `package`: bundle the React renderer.
+    generateAssets: async () => {
+      const buildRenderer = require('./scripts/build-renderer')
+      // Dev React (readable errors) for `npm start`, minified production otherwise.
+      await buildRenderer({ production: process.env.npm_lifecycle_event !== 'start' })
+    },
     readPackageJson: async (forgeConfig, packageJson) => {
       if (process.env.UPGRADE_KEY) {
         packageJson.upgrade = process.env.UPGRADE_KEY

@@ -34,5 +34,13 @@ contextBridge.exposeInMainWorld('bridge', {
   },
   writeWorkerIPC: (specifier, data) => {
     return ipcRenderer.invoke('pear:worker:writeIPC:' + specifier, data)
+  },
+  autopass: {
+    invite: () => ipcRenderer.invoke('autopass:request', 'invite'),
+    pair: (invite) => ipcRenderer.invoke('autopass:request', 'pair', { invite }),
+    add: (key, value) => ipcRenderer.invoke('autopass:request', 'add', { key, value }),
+    get: (key) => ipcRenderer.invoke('autopass:request', 'get', { key }),
+    list: () => ipcRenderer.invoke('autopass:request', 'list'),
+    remove: (key) => ipcRenderer.invoke('autopass:request', 'remove', { key })
   }
 })
