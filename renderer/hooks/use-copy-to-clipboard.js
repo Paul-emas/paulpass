@@ -11,11 +11,12 @@ export function useCopyToClipboard(resetAfterMs = 2000) {
       try {
         await navigator.clipboard.writeText(text)
       } catch {
-        return
+        return false
       }
       setIsCopied(true)
       clearTimeout(resetTimer.current)
       resetTimer.current = setTimeout(() => setIsCopied(false), resetAfterMs)
+      return true
     },
     [resetAfterMs]
   )

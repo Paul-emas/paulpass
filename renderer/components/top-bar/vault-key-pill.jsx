@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import { useCopyToClipboard } from '../../hooks/use-copy-to-clipboard.js'
 import { PrimaryButton } from '../ui/button.jsx'
 
@@ -19,7 +20,9 @@ export function VaultKeyPill({ vaultKey }) {
           size='sm'
           icon={isCopied ? 'check' : 'copy'}
           iconSize={14}
-          onClick={() => copy(vaultKey)}
+          onClick={async () => {
+            if (await copy(vaultKey)) toast.success('Vault key copied')
+          }}
         >
           {isCopied ? 'Copied' : 'Copy key'}
         </PrimaryButton>

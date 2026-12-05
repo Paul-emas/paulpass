@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Toaster, toast } from 'sonner'
 import { useVault } from '../hooks/use-vault.js'
 import { useBridgeStore } from '../bridge.js'
 import { TopBar } from './top-bar/index.jsx'
 import { JarController } from './jar/jar-controller.jsx'
 import { PrimaryButton } from './ui/button.jsx'
+import { Icon } from './ui/icon.jsx'
 
 const SLIP_DROP_MS = 460
 
@@ -43,9 +45,12 @@ export function App() {
 
   const activeSlip = slips.find((slip) => slip.id === activeSlipId) ?? null
 
-  function removeSlipFromJar(slipId) {
-    removeEntry(slipId)
+  async function removeSlipFromJar(slipId) {
+    const slip = slips.find((item) => item.id === slipId)
+    const removing = removeEntry(slipId)
     if (slipId === activeSlipId) setActiveSlipId(null)
+    if (await removing) toast.success('Slip deleted', { description: slip?.title })
+    else toast.error(useBridgeStore.getState().entriesError)
   }
 
   function dropSlipInJar(draft) {
@@ -56,12 +61,19 @@ export function App() {
       const added = await addEntry(id, JSON.stringify(draft))
       setFallingSlip(null)
       if (added) setActiveSlipId(id)
+      if (added) toast.success('Slip added', { description: draft.title })
+      else toast.error(useBridgeStore.getState().entriesError)
     }, SLIP_DROP_MS)
   }
 
-  function joinVault(key) {
+  async function joinVault(key) {
     setActiveSlipId(null)
-    pair(key)
+    const toastId = toast.loading('Joining vault…', {
+      description: 'Keep the other device open'
+    })
+    const joined = await pair(key)
+    if (joined) toast.success('Joined vault', { id: toastId, description: null })
+    else toast.error(useBridgeStore.getState().pairError, { id: toastId, description: null })
   }
 
   const notices = []
@@ -119,6 +131,27 @@ export function App() {
           onRemoveSlip={removeSlipFromJar}
         />
       </main>
+
+      <Toaster
+        position='top-center'
+        icons={{
+          success: <Icon name='check' size={16} />,
+          error: <Icon name='close' size={16} />
+        }}
+        toastOptions={{
+          unstyled: true,
+          classNames: {
+            toast:
+              'flex items-center gap-3 w-full px-4 py-3 rounded-3xl border-2 shadow-lg [--gray11:currentColor] bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border-light-outline/20 dark:border-dark-outline-variant/50',
+            icon: 'relative flex items-center justify-center size-4 shrink-0',
+            title: 'font-label text-label-sm',
+            description:
+              'font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant',
+            success: '[&_[data-icon]]:text-light-tertiary dark:[&_[data-icon]]:text-dark-tertiary',
+            error: '[&_[data-icon]]:text-light-error dark:[&_[data-icon]]:text-dark-error'
+          }
+        }}
+      />
     </div>
   )
 }

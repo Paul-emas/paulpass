@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { useCopyToClipboard } from '../../hooks/use-copy-to-clipboard.js'
 import { Icon } from '../ui/icon.jsx'
 import { IconButton, LinkButton, PrimaryButton } from '../ui/button.jsx'
@@ -51,7 +52,13 @@ export function SlipViewer({ slip, onPutBack, onRemove }) {
       </div>
 
       <footer className='flex items-center justify-between gap-2 pt-1'>
-        <PrimaryButton icon={isCopied ? 'check' : 'copy'} onClick={() => copy(slip.secret)}>
+        <PrimaryButton
+          icon={isCopied ? 'check' : 'copy'}
+          onClick={async () => {
+            const copied = await copy(slip.secret)
+            if (copied) toast.success(isPassword ? 'Password copied' : 'Note copied')
+          }}
+        >
           {isCopied ? 'Copied' : 'Copy'}
         </PrimaryButton>
         <button
